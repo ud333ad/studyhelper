@@ -4,7 +4,7 @@ import crypto from 'crypto';
 import { config } from '../config.js';
 
 // Файлы лежат рядом с базой: server/data/uploads/<id заказа>/
-export const uploadsDir = path.resolve(config.dir, '../data/uploads');
+export const uploadsDir = path.join(path.dirname(config.dbPath), 'uploads');;
 
 export const safeName = (name) => {
   const n = String(name || 'file')
