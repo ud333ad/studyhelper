@@ -33,7 +33,7 @@ export default function OrderForm({ prefill }) {
     setBusy(true);
     try {
       await api('/api/orders', { method: 'POST', body: { ...f, estimate, calc: calc && calc.typeName === f.type ? calc : undefined } });
-      toast('Заказ принят! Я свяжусь с вами.');
+      toast('Заказ принят! Мы свяжемся с вами.');
       confetti();
       setF((s) => ({ ...s, details: '' }));
       setCalc(null); setEstimate(undefined);

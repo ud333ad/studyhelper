@@ -9,6 +9,8 @@ import Pricing from './pages/Pricing.jsx';
 import AiGenerator from './pages/AiGenerator.jsx';
 import AiJob from './pages/AiJob.jsx';
 import Profile from './pages/Profile.jsx';
+import Admin from './pages/Admin.jsx';
+import AdminReviews from './pages/AdminReviews.jsx';
 import Auth, { Reset, Verify } from './pages/Auth.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -24,6 +26,7 @@ function ScrollProgress() {
 
 export default function App() {
   const { pathname } = useLocation();
+  const isAdmin = pathname.startsWith('/admin');
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
     <>
@@ -37,6 +40,8 @@ export default function App() {
           <Route path="/ai" element={<AiGenerator />} />
           <Route path="/ai/:id" element={<AiJob />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/admin/reviews" element={<AdminReviews />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/verify" element={<Verify />} />
           <Route path="/reset" element={<Reset />} />
@@ -44,7 +49,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
-      <MobileBar />
+      {!isAdmin && <MobileBar />}
     </>
   );
 }

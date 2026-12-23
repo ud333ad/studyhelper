@@ -64,6 +64,7 @@ export default function Calculator({ onOrder, pick: picked }) {
             {mult > 1 && <div><span>Срочность {DEAD[d][0]}</span><span>×{mult}</span></div>}
             {ex.map((e) => <div key={e.id}><span>{e.label}</span><span>+{e.price} ₽</span></div>)}
             {dp > 0 && <div><span>Реферальная скидка {dp}%</span><span>−{Math.round(total * dp / 100)} ₽</span></div>}
+            <div><span>Бесплатные правки</span><span>2</span></div>
           </div>
           <button type="button" className="btn" onClick={order}>Заказать по этой цене →</button>
           <a className="btn t" target="_blank" rel="noreferrer" href={tgStart(`c_${t}_${n}_${d}_${EXTRAS.reduce((a, e, i) => a + (ex.includes(e) ? 1 << i : 0), 0)}`)}><Icon name="send" size={17} /> Заказать / обсудить в Telegram</a>

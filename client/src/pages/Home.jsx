@@ -38,7 +38,7 @@ function Hero({ rv }) {
         <div>
           <span className="pill"><Icon name="spark" size={15} /> Помощь студентам · быстро и по ГОСТу</span>
           <h1>Учебные работы <span key={w} className="in2">{WORDS[w]}</span> и в срок</h1>
-          <p className="lead">Привет! Помогу с курсовыми, рефератами, презентациями и другими работами: от темы до оформления.</p>
+          <p className="lead">Привет! Поможем с курсовыми, рефератами, презентациями и другими работами: от темы до оформления.</p>
           <div className="cta">
             <Link className="btn" to="/pricing">Узнать цену →</Link>
             <Link className="btn ghost" to="/examples">Смотреть примеры</Link>
@@ -70,7 +70,7 @@ export default function Home() {
       <Hero rv={rv} />
       <Marquee />
       <section className="s">
-        <SectionHead eyebrow="Услуги" title="Что я делаю" sub="Листай карточки: потяни в сторону, чтобы выкинуть" />
+        <SectionHead eyebrow="Услуги" title="Что мы делаем" sub="Выбирай именно то, что тебе нужно!" />
         <Reveal className="stackwrap"><SwipeCards /></Reveal>
       </section>
 
@@ -128,7 +128,7 @@ export default function Home() {
 
       <Reveal className="banner">
         <h2>Готовы начать?</h2>
-        <p>Расскажите о задании — я назову цену и сроки в тот же день.</p>
+        <p>Расскажите о задании — мы назовем цену и сроки в тот же день.</p>
         <Link className="btn" to="/pricing">Оформить заказ →</Link>
       </Reveal>
     </>

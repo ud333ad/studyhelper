@@ -24,16 +24,98 @@ function resize(file, size = 256) {
   });
 }
 
+const kb = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} МБ` : `${Math.max(1, Math.round(n / 1024))} КБ`);
+
+function OrderCard({ o, extra, onChanged }) {
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const files = extra?.files || [];
+  const edits = extra?.edits || [];
+  const left = extra?.editsLeft ?? 0;
+
+  const send = async () => {
+    if (text.trim().length < 5) return toast('Опишите, что нужно исправить');
+    setBusy(true);
+    try {
+      await api(`/api/my/orders/${o.id}/edits`, { method: 'POST', body: { message: text.trim() } });
+      setText(''); setOpen(false); toast('Правка отправлена');
+      onChanged();
+    } catch (err) { toast(err.message || 'Не удалось отправить'); }
+    setBusy(false);
+  };
+
+  return (
+    <div className="li" style={{ display: 'block' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
+        <span><b>#{o.id} {o.type}</b>{o.source === 'telegram' && ' ✈️'}<br /><small>{o.created_at}{o.estimate ? ` · ~${o.estimate} ₽` : ''}</small></span>
+        <span className="badge">{STATUS_RU[o.status] || o.status}</span>
+      </div>
+
+      {files.length > 0 && (
+        <div style={{ marginTop: 12 }}>
+          <small style={{ color: 'var(--gray)' }}>Готовые файлы</small>
+          {files.map((f) => (
+            <div key={f.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', marginTop: 6 }}>
+              <span style={{ wordBreak: 'break-all' }}>{f.name} <small style={{ color: 'var(--gray)' }}>· {kb(f.size)}</small></span>
+              <a className="btn sm" href={`/api/my/files/${f.id}`} download>Скачать</a>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {edits.length > 0 && (
+        <div style={{ marginTop: 12 }}>
+          <small style={{ color: 'var(--gray)' }}>Ваши правки</small>
+          {edits.map((e) => (
+            <div key={e.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginTop: 6 }}>
+              <span style={{ wordBreak: 'break-word' }}>{e.message}</span>
+              <span className={`badge ${e.status === 'done' ? 'ok' : ''}`}>{e.status === 'done' ? 'Выполнена' : 'В работе'}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {files.length > 0 && (
+        <div style={{ marginTop: 12 }}>
+          {left > 0 ? (
+            open ? (
+              <>
+                <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={2000} placeholder="Что нужно исправить или добавить?" style={{ width: '100%' }} />
+                <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                  <button className="btn sm" disabled={busy} onClick={send}>Отправить</button>
+                  <button className="btn sm ghost" onClick={() => setOpen(false)}>Отмена</button>
+                </div>
+              </>
+            ) : (
+              <button className="btn sm ghost" onClick={() => setOpen(true)}>Запросить правку (осталось бесплатных: {left})</button>
+            )
+          ) : (
+            <small style={{ color: 'var(--gray)' }}>Бесплатные правки закончились</small>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Profile() {
   const { user, setUser, loading, logout } = useAuth();
   const toast = useToast();
   const [orders, setOrders] = useState([]);
+  const [extras, setExtras] = useState({});
   const [jobs, setJobs] = useState([]);
   const [width, setWidth] = useState(0);
 
+  const loadOrders = () => {
+    api('/api/orders/mine').then((r) => setOrders(r.orders)).catch(() => {});
+    api('/api/my/orders').then((r) => setExtras(Object.fromEntries(r.orders.map((x) => [x.id, x])))).catch(() => {});
+  };
+
   useEffect(() => {
     if (!user) return;
-    api('/api/orders/mine').then((r) => setOrders(r.orders)).catch(() => {});
+    loadOrders();
     api('/api/ai/jobs').then((r) => setJobs(r.jobs)).catch(() => {});
     const onFocus = () => api('/api/auth/me').then((r) => setUser(r.user)).catch(() => {});
     window.addEventListener('focus', onFocus);
@@ -113,9 +195,7 @@ export default function Profile() {
       <div className="panel">
         <h3>Мои заказы</h3>
         {orders.length === 0 && <p className="note">Пока пусто. <Link className="o" to="/pricing">Оформить заказ</Link></p>}
-        {orders.map((o) => (
-          <div className="li" key={o.id}><span><b>#{o.id} {o.type}</b>{o.source === 'telegram' && ' ✈️'}<br /><small>{o.created_at}{o.estimate ? ` · ~${o.estimate} ₽` : ''}</small></span><span className="badge">{STATUS_RU[o.status] || o.status}</span></div>
-        ))}
+        {orders.map((o) => <OrderCard key={o.id} o={o} extra={extras[o.id]} onChanged={loadOrders} />)}
       </div>
 
       <div className="panel">

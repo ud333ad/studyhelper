@@ -10,6 +10,9 @@ import { router as authRoutes } from './routes/auth.js';
 import { router as orderRoutes } from './routes/orders.js';
 import { router as aiRoutes } from './routes/ai.js';
 import { router as reviewRoutes } from './routes/reviews.js';
+import { router as myRoutes } from './routes/my.js';
+import { router as adminReviewsRoutes } from './routes/adminReviews.js';
+import { router as adminRoutes } from './routes/admin.js';
 import { yookassaWebhook } from './routes/yookassaWebhook.js';
 import { startBot } from './services/bot.js';
 
@@ -27,6 +30,9 @@ app.use('/api/auth', rateLimit({ windowMs: 15 * 60_000, limit: 300, standardHead
 app.use('/api/orders', rateLimit({ windowMs: 60_000, limit: 10 }), orderRoutes);
 app.use('/api/reviews', rateLimit({ windowMs: 60_000, limit: 120 }), reviewRoutes);
 app.use('/api/ai', rateLimit({ windowMs: 60_000, limit: 120 }), aiRoutes);
+app.use('/api/my', rateLimit({ windowMs: 60_000, limit: 120 }), myRoutes);
+app.use('/api/admin/reviews', rateLimit({ windowMs: 60_000, limit: 300 }), adminReviewsRoutes);
+app.use('/api/admin', rateLimit({ windowMs: 60_000, limit: 300 }), adminRoutes);
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
 // В продакшене сервер отдаёт собранный React
